@@ -10,7 +10,6 @@ un client ouvre une conversation, un agent la prend en charge, et les deux écha
 3. [Comptes de test](#3-comptes-de-test)
 4. [Organisation du dépôt](#4-organisation-du-dépôt)
 5. [Versions](#5-versions)
-6. [Dépannage](#6-dépannage)
 
 ## 1. Prérequis
 
@@ -62,11 +61,13 @@ Attention : Ces comptes n'existent que dans l'environnement local.
 
 Le _realm_ Keycloak `ycyw` est importé automatiquement au démarrage depuis [infra/keycloak/ycyw-realm.json](infra/keycloak/ycyw-realm.json).
 
-| Identifiant | Mot de passe | Rôle            | Usage                                                                         |
-| ----------- | ------------ | --------------- | ----------------------------------------------------------------------------- |
-| `client1`   | `client1`    | `customer`      | Client qui ouvre une conversation                                             |
-| `client2`   | `client2`    | `customer`      | Second client, pour vérifier qu'il ne voit pas les conversations de `client1` |
-| `agent1`    | `agent1`     | `support_agent` | Agent du service client                                                       |
+| Identifiant | Mot de passe | Rôle            | Identifiant technique (`sub` du jeton) | Usage                                                                         |
+| ----------- | ------------ | --------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
+| `client1`   | `client1`    | `customer`      | `11111111-1111-4111-8111-111111111111` | Client qui ouvre une conversation                                             |
+| `client2`   | `client2`    | `customer`      | `22222222-2222-4222-8222-222222222222` | Second client, pour vérifier qu'il ne voit pas les conversations de `client1` |
+| `agent1`    | `agent1`     | `support_agent` | `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa` | Agent du service client                                                       |
+
+L'identifiant technique est fixé dans le fichier du _realm_ : il reste le même après chaque redémarrage de Keycloak. C'est lui qui est enregistré en base comme auteur d'une conversation ou d'un message.
 
 ## 4. Organisation du dépôt
 
