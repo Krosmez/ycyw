@@ -1,0 +1,13 @@
+# Fins de ligne normalisées (LF) quel que soit le système du développeur
+* text=auto eol=lf
+
+# Scripts Windows
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaires
+*.jar binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

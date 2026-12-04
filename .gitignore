@@ -1,0 +1,37 @@
+# --- Système ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.project
+.classpath
+.settings/
+.factorypath
+
+# --- Variables d'environnement locales ---
+.env
+.env.*
+!.env.example
+
+# --- Back : Java / Maven ---
+back/target/
+back/.mvn/wrapper/maven-wrapper.jar
+*.class
+hs_err_pid*
+
+# --- Front : Node / Angular ---
+front/node_modules/
+front/dist/
+front/.angular/
+front/coverage/
+npm-debug.log*
+
+# --- Journaux ---
+*.log
+logs/
