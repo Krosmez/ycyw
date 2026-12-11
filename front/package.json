@@ -24,6 +24,8 @@
     "@angular/material": "^22.3.3",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@stomp/rx-stomp": "2.4.0",
+    "@stomp/stompjs": "7.5.0",
     "angular-oauth2-oidc": "22.0.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

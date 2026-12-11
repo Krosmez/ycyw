@@ -32,6 +32,7 @@ hs_err_pid*
 front/node_modules/
 front/dist/
 front/.angular/
+front/.vscode
 front/coverage/
 npm-debug.log*
 
