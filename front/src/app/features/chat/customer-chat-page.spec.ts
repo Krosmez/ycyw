@@ -6,6 +6,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { Conversation } from '../../shared/chat/chat.models';
 import { ConversationApi } from '../../shared/chat/conversation-api';
 import { CustomerChatPage } from './customer-chat-page';
+import { axeViolations } from '../../../testing/axe';
 
 const existing: Conversation = {
   id: 'c1',
@@ -98,5 +99,11 @@ describe('CustomerChatPage', () => {
     await submit(fixture, page, 'Question');
 
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('pas encore activé');
+  });
+
+  it('respecte les règles d’accessibilité (axe-core)', async () => {
+    const { page } = await render();
+
+    expect(await axeViolations(page)).toEqual([]);
   });
 });

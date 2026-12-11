@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, output, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +16,7 @@ import { MESSAGE_MAX_LENGTH } from '../chat.models';
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label i18n="@@chat.composer.label">Votre message</mat-label>
         <textarea
+          #field
           matInput
           formControlName="content"
           [attr.maxlength]="maxLength"
@@ -27,9 +28,7 @@ import { MESSAGE_MAX_LENGTH } from '../chat.models';
         >
         <mat-hint align="end">{{ length() }} / {{ maxLength }}</mat-hint>
       </mat-form-field>
-      <button mat-flat-button type="submit" [disabled]="disabled()" i18n="@@chat.composer.send">
-        Envoyer
-      </button>
+      <button mat-flat-button type="submit" i18n="@@chat.composer.send">Envoyer</button>
     </form>
   `,
   styles: `
@@ -48,9 +47,9 @@ import { MESSAGE_MAX_LENGTH } from '../chat.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MessageComposer {
-  /** Vrai si la conversation est close ou la connexion coupée. */
-  readonly disabled = input(false);
   readonly send = output<string>();
+
+  private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
 
   protected readonly maxLength = MESSAGE_MAX_LENGTH;
   protected readonly form = new FormGroup({
@@ -62,16 +61,6 @@ export class MessageComposer {
   private readonly content = this.form.controls.content;
   protected readonly length = toSignal(this.content.valueChanges, { initialValue: '' });
 
-  constructor() {
-    effect(() => {
-      if (this.disabled()) {
-        this.content.disable();
-      } else {
-        this.content.enable();
-      }
-    });
-  }
-
   protected onEnter(event: Event): void {
     if ((event as KeyboardEvent).shiftKey) {
       return;
@@ -82,10 +71,12 @@ export class MessageComposer {
 
   protected submit(): void {
     const text = this.content.value.trim();
-    if (this.disabled() || text.length === 0 || this.content.invalid) {
+    if (text.length === 0 || this.content.invalid) {
       return;
     }
     this.send.emit(text);
     this.content.reset();
+    // Après un clic sur « Envoyer », on revient dans le champ pour enchaîner les messages au clavier.
+    this.field().nativeElement.focus();
   }
 }

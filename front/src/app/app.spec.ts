@@ -1,9 +1,10 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { App } from './app';
 import { AuthService, CurrentUser } from './core/auth/auth.service';
+import { axeViolations } from '../testing/axe';
 
 describe('App', () => {
   const user = signal<CurrentUser | null>(null);
@@ -45,5 +46,45 @@ describe('App', () => {
     expect(header?.textContent).toContain('Claire Client');
     header?.querySelector('button')?.click();
     expect(logout).toHaveBeenCalled();
+  });
+
+  it('respecte les règles d’accessibilité (axe-core)', async () => {
+    user.set({ id: 'id-1', displayName: 'Claire Client', roles: ['customer'] });
+
+    expect(await axeViolations(await render())).toEqual([]);
+  });
+});
+
+@Component({ template: '<h1>Page A</h1>' })
+class PageA {}
+
+@Component({ template: '<h1>Page B</h1>' })
+class PageB {}
+
+describe('App — focus après navigation', () => {
+  it('place le focus sur le titre de la nouvelle page, sauf au premier affichage', async () => {
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter([
+          { path: 'a', component: PageA },
+          { path: 'b', component: PageB },
+        ]),
+        { provide: AuthService, useValue: { user: signal(null), logout: vi.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const page = fixture.nativeElement as HTMLElement;
+
+    await router.navigateByUrl('/a');
+    await fixture.whenStable();
+    expect(document.activeElement).not.toBe(page.querySelector('h1'));
+
+    await router.navigateByUrl('/b');
+    await fixture.whenStable();
+    const heading = page.querySelector('h1');
+    expect(heading?.textContent).toBe('Page B');
+    expect(document.activeElement).toBe(heading);
   });
 });

@@ -8,6 +8,7 @@ import { Conversation } from '../../shared/chat/chat.models';
 import { ChatSocket } from '../../shared/chat/chat-socket';
 import { AgentConsolePage } from './agent-console-page';
 import { AgentQueue } from './agent-queue';
+import { axeViolations } from '../../../testing/axe';
 
 const waiting: Conversation = {
   id: 'w1',
@@ -99,5 +100,11 @@ describe('AgentConsolePage', () => {
     const { page } = await render();
 
     expect(page.textContent).toContain('Aucune demande en attente');
+  });
+
+  it('respecte les règles d’accessibilité (axe-core)', async () => {
+    const { page } = await render();
+
+    expect(await axeViolations(page)).toEqual([]);
   });
 });

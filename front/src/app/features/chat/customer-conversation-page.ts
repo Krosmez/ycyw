@@ -3,9 +3,12 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -39,8 +42,16 @@ export class CustomerConversationPage {
   protected readonly statusLabel = statusLabel;
   protected readonly errorMessage = errorMessage;
 
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
   constructor() {
-    effect(() => this.thread.open(this.conversationId()));
+    effect(() => {
+      const id = this.conversationId();
+      untracked(() => this.thread.open(id, 'CUSTOMER'));
+    });
+    // Le focus va sur le titre dès que la conversation est affichée : le lecteur d'écran
+    // annonce où l'on se trouve, et la tabulation repart du haut de la conversation.
+    effect(() => this.heading()?.nativeElement.focus());
   }
 
   protected close(): void {
@@ -54,6 +65,8 @@ export class CustomerConversationPage {
       next: (closed) => {
         this.closing.set(false);
         this.thread.update(closed);
+        // Le bouton « Clore » disparaît : sans cela, le focus serait perdu.
+        this.heading()?.nativeElement.focus();
       },
       error: (error: unknown) => {
         this.closing.set(false);

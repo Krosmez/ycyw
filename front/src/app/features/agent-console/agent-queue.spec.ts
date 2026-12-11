@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
@@ -76,6 +77,7 @@ describe('AgentQueue', () => {
   let listResult: Conversation[];
   let assignResult: () => Observable<Conversation>;
   let connect: ReturnType<typeof vi.fn>;
+  let announce: ReturnType<typeof vi.fn>;
   let queue: AgentQueue;
 
   beforeEach(() => {
@@ -84,9 +86,11 @@ describe('AgentQueue', () => {
     listResult = [conversation('w1', 'WAITING'), conversation('a1', 'ASSIGNED')];
     assignResult = () => of(conversation('w1', 'ASSIGNED'));
     connect = vi.fn();
+    announce = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         AgentQueue,
+        { provide: LiveAnnouncer, useValue: { announce } },
         {
           provide: ConversationApi,
           useValue: { list: () => of(listResult), assign: () => assignResult() },
@@ -126,6 +130,17 @@ describe('AgentQueue', () => {
     queue$.next(conversation('w2', 'WAITING', '2026-12-11T09:10:00Z'));
 
     expect(ids(queue.waiting())).toEqual(['w1', 'w2']);
+  });
+
+  it('annonce chaque nouvelle demande aux lecteurs d’écran, une seule fois', () => {
+    connected$.next(true);
+
+    queue$.next(conversation('w2', 'WAITING', '2026-12-11T09:10:00Z'));
+    queue$.next(conversation('w2', 'WAITING', '2026-12-11T09:10:00Z'));
+    queue$.next(conversation('w1', 'ASSIGNED'));
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Nouvelle demande en attente : Demande w2');
   });
 
   it('déplace une demande prise en charge vers mes conversations', () => {

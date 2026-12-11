@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { ChatMessage } from '../chat.models';
 import { MessageList } from './message-list';
+import { axeViolations } from '../../../../testing/axe';
 
 function message(id: string, senderRole: ChatMessage['senderRole'], content: string): ChatMessage {
   return {
@@ -58,5 +59,11 @@ describe('MessageList', () => {
     const list = await render([message('m1', 'AGENT', 'Bonjour')], 'CUSTOMER');
 
     expect(list.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-11T09:00:00Z');
+  });
+
+  it('respecte les règles d’accessibilité (axe-core)', async () => {
+    const list = await render([message('m1', 'CUSTOMER', 'Bonjour')], 'CUSTOMER');
+
+    expect(await axeViolations(list)).toEqual([]);
   });
 });

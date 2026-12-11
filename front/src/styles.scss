@@ -52,3 +52,18 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+// Indicateur de focus renforcé sur les composants Material (contraste suffisant, RGAA 10.7).
+html {
+  @include mat.strong-focus-indicators();
+}
+
+a:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+// Titres rendus focalisables pour y déplacer le focus : pas de cadre, ce ne sont pas des commandes.
+[tabindex='-1']:focus {
+  outline: none;
+}

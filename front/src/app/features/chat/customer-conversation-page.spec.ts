@@ -8,6 +8,7 @@ import { ChatSocket } from '../../shared/chat/chat-socket';
 import { ConversationApi } from '../../shared/chat/conversation-api';
 import { ConversationThread } from '../../shared/chat/conversation-thread';
 import { CustomerConversationPage } from './customer-conversation-page';
+import { axeViolations } from '../../../testing/axe';
 
 const waiting: Conversation = {
   id: 'c1',
@@ -61,7 +62,7 @@ describe('CustomerConversationPage', () => {
   it('ouvre la conversation demandée dans l’URL', async () => {
     await render();
 
-    expect(thread.open).toHaveBeenCalledWith('c1');
+    expect(thread.open).toHaveBeenCalledWith('c1', 'CUSTOMER');
   });
 
   it('affiche l’objet, le statut et le fil des messages', async () => {
@@ -72,6 +73,13 @@ describe('CustomerConversationPage', () => {
     expect(page.querySelector('.status')?.textContent).toContain("En attente d'un conseiller");
     expect(page.querySelector('app-message-list')).not.toBeNull();
     expect(page.querySelector('app-message-composer')).not.toBeNull();
+  });
+
+  it('place le focus sur le titre de la conversation à son affichage', async () => {
+    thread.conversation.set(waiting);
+    const { page } = await render();
+
+    expect(document.activeElement).toBe(page.querySelector('h1'));
   });
 
   it('transmet le message saisi', async () => {
@@ -94,6 +102,7 @@ describe('CustomerConversationPage', () => {
     await fixture.whenStable();
 
     expect(close).toHaveBeenCalledWith('c1');
+    expect(document.activeElement).toBe(page.querySelector('h1'));
     expect(page.querySelector('app-message-composer')).toBeNull();
     expect(page.textContent).toContain('Cette conversation est close');
   });
@@ -112,5 +121,22 @@ describe('CustomerConversationPage', () => {
 
     expect(page.querySelector('h1')?.textContent).toContain('Conversation indisponible');
     expect(page.querySelector('[role="alert"]')?.textContent).toContain("n'existe pas");
+  });
+
+  it('respecte les règles d’accessibilité (axe-core)', async () => {
+    thread.conversation.set(waiting);
+    thread.messages.set([
+      {
+        id: 'm1',
+        conversationId: 'c1',
+        senderId: 'cust-1',
+        senderRole: 'CUSTOMER',
+        content: 'Bonjour',
+        sentAt: '2026-12-11T09:01:00Z',
+      },
+    ]);
+    const { page } = await render();
+
+    expect(await axeViolations(page)).toEqual([]);
   });
 });

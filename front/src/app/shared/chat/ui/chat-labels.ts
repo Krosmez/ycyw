@@ -20,6 +20,25 @@ export function senderLabel(sender: SenderRole, viewer: SenderRole): string {
     : $localize`:@@chat.sender.customer:Client`;
 }
 
+/** Phrase lue par les lecteurs d'écran à la réception d'un message. */
+export function incomingMessageAnnouncement(sender: SenderRole, content: string): string {
+  return sender === 'AGENT'
+    ? $localize`:@@chat.announce.fromAgent:Nouveau message du conseiller : ${content}:content:`
+    : $localize`:@@chat.announce.fromCustomer:Nouveau message du client : ${content}:content:`;
+}
+
+/** Phrase lue quand le statut change sans action de la personne (ex. prise en charge par un agent). */
+export function statusAnnouncement(status: ConversationStatus): string {
+  switch (status) {
+    case 'WAITING':
+      return $localize`:@@chat.announce.waiting:Votre demande est en attente d'un conseiller.`;
+    case 'ASSIGNED':
+      return $localize`:@@chat.announce.assigned:Un conseiller a pris en charge la conversation.`;
+    case 'CLOSED':
+      return $localize`:@@chat.announce.closed:La conversation a été close.`;
+  }
+}
+
 /** Traduit un code d'erreur du serveur en message compréhensible par l'utilisateur. */
 export function errorMessage(code: string | null | undefined): string {
   switch (code) {

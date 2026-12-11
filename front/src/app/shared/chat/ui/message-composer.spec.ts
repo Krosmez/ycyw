@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { axeViolations } from '../../../../testing/axe';
 import { MessageComposer } from './message-composer';
 
 describe('MessageComposer', () => {
@@ -59,13 +60,18 @@ describe('MessageComposer', () => {
     expect(textarea.getAttribute('maxlength')).toBe('2000');
   });
 
-  it('bloque la saisie et l’envoi quand il est désactivé', async () => {
-    fixture.componentRef.setInput('disabled', true);
-    await fixture.whenStable();
+  it('revient dans le champ après un clic sur « Envoyer »', () => {
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
     type('Bonjour');
-    pressEnter();
+    button.focus();
 
-    expect(sent).toEqual([]);
-    expect(textarea.disabled).toBe(true);
+    button.click();
+
+    expect(sent).toEqual(['Bonjour']);
+    expect(document.activeElement).toBe(textarea);
+  });
+
+  it('respecte les règles d’accessibilité (axe-core)', async () => {
+    expect(await axeViolations(fixture.nativeElement)).toEqual([]);
   });
 });

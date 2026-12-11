@@ -7,6 +7,7 @@ import { ConversationApi } from '../../shared/chat/conversation-api';
 import { ConversationThread } from '../../shared/chat/conversation-thread';
 import { AgentConversationPanel } from './agent-conversation-panel';
 import { AgentQueue } from './agent-queue';
+import { axeViolations } from '../../../testing/axe';
 
 const assigned: Conversation = {
   id: 'a1',
@@ -60,7 +61,8 @@ describe('AgentConversationPanel', () => {
   it('ouvre la conversation sélectionnée, vue par l’agent', async () => {
     const { page } = await render();
 
-    expect(thread.open).toHaveBeenCalledWith('a1');
+    expect(thread.open).toHaveBeenCalledWith('a1', 'AGENT');
+    expect(document.activeElement).toBe(page.querySelector('h2'));
     expect(page.querySelector('h2')?.textContent).toContain('Clé perdue');
     expect(page.querySelector('.status')?.textContent).toContain('Prise en charge');
   });
@@ -74,5 +76,11 @@ describe('AgentConversationPanel', () => {
     expect(close).toHaveBeenCalledWith('a1');
     expect(queueUpdate).toHaveBeenCalledWith(expect.objectContaining({ status: 'CLOSED' }));
     expect(page.querySelector('app-message-composer')).toBeNull();
+  });
+
+  it('respecte les règles d’accessibilité (axe-core)', async () => {
+    const { page } = await render();
+
+    expect(await axeViolations(page)).toEqual([]);
   });
 });

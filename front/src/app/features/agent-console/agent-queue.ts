@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { catchError, EMPTY, Observable, switchMap, tap } from 'rxjs';
 
@@ -20,6 +21,7 @@ export interface AgentQueueState {
 export class AgentQueue {
   private readonly api = inject(ConversationApi);
   private readonly socket = inject(ChatSocket);
+  private readonly announcer = inject(LiveAnnouncer);
 
   private readonly state = signal<AgentQueueState>({ waiting: [], mine: [] });
   private readonly currentLoadError = signal<string | null>(null);
@@ -52,9 +54,17 @@ export class AgentQueue {
         this.state.set(splitConversations(conversations));
       });
 
-    const live = this.socket
-      .watchSupportQueue()
-      .subscribe((conversation) => this.state.update((s) => applyQueueEvent(s, conversation)));
+    const live = this.socket.watchSupportQueue().subscribe((conversation) => {
+      const isNewRequest =
+        conversation.status === 'WAITING' &&
+        !this.state().waiting.some((c) => c.id === conversation.id);
+      this.state.update((s) => applyQueueEvent(s, conversation));
+      if (isNewRequest) {
+        void this.announcer.announce(
+          $localize`:@@agent.announce.newRequest:Nouvelle demande en attente : ${conversation.subject}:subject:`,
+        );
+      }
+    });
 
     destroyRef.onDestroy(() => {
       reload.unsubscribe();

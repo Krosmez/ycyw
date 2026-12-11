@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
@@ -38,6 +39,7 @@ describe('ConversationThread', () => {
   let getResult: () => Observable<Conversation>;
   let socket: { connect: ReturnType<typeof vi.fn>; send: ReturnType<typeof vi.fn> };
   let thread: ConversationThread;
+  let announce: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     connected$ = new Subject();
@@ -46,10 +48,12 @@ describe('ConversationThread', () => {
     history = [message('m1', '2026-12-11T09:01:00Z')];
     getResult = () => of(conversation);
     socket = { connect: vi.fn(), send: vi.fn() };
+    announce = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
         ConversationThread,
+        { provide: LiveAnnouncer, useValue: { announce } },
         {
           provide: ConversationApi,
           useValue: { get: () => getResult(), history: () => of(history) },
@@ -69,7 +73,7 @@ describe('ConversationThread', () => {
   });
 
   it('ouvre la connexion et charge la conversation une fois connecté', () => {
-    thread.open('c1');
+    thread.open('c1', 'CUSTOMER');
     expect(socket.connect).toHaveBeenCalled();
     expect(thread.conversation()).toBeNull();
 
@@ -80,7 +84,7 @@ describe('ConversationThread', () => {
   });
 
   it('récupère les messages manqués à la reconnexion, sans doublon', () => {
-    thread.open('c1');
+    thread.open('c1', 'CUSTOMER');
     connected$.next(true);
 
     history = [message('m1', '2026-12-11T09:01:00Z'), message('m2', '2026-12-11T09:02:00Z')];
@@ -90,7 +94,7 @@ describe('ConversationThread', () => {
   });
 
   it('ajoute les messages reçus en temps réel et suit le statut', () => {
-    thread.open('c1');
+    thread.open('c1', 'CUSTOMER');
     connected$.next(true);
 
     topic$.next({ type: 'MESSAGE', message: message('m2', '2026-12-11T09:02:00Z') });
@@ -108,7 +112,7 @@ describe('ConversationThread', () => {
       throwError(
         () => new HttpErrorResponse({ status: 404, error: { code: 'CONVERSATION_NOT_FOUND' } }),
       );
-    thread.open('c1');
+    thread.open('c1', 'CUSTOMER');
     connected$.next(true);
     expect(thread.loadError()).toBe('CONVERSATION_NOT_FOUND');
 
@@ -119,7 +123,7 @@ describe('ConversationThread', () => {
   });
 
   it('envoie un message et affiche le refus du serveur', () => {
-    thread.open('c1');
+    thread.open('c1', 'CUSTOMER');
     thread.send('ignoré : conversation pas encore chargée');
     expect(socket.send).not.toHaveBeenCalled();
 
@@ -131,8 +135,37 @@ describe('ConversationThread', () => {
     expect(thread.sendError()?.code).toBe('CONVERSATION_CLOSED');
   });
 
+  it('annonce aux lecteurs d’écran les messages reçus, jamais ceux que l’on envoie', () => {
+    thread.open('c1', 'CUSTOMER');
+    connected$.next(true);
+
+    topic$.next({ type: 'MESSAGE', message: message('m2', '2026-12-11T09:02:00Z') });
+    topic$.next({
+      type: 'MESSAGE',
+      message: {
+        ...message('m3', '2026-12-11T09:03:00Z'),
+        senderRole: 'AGENT',
+        content: 'Bonjour',
+      },
+    });
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Nouveau message du conseiller : Bonjour');
+  });
+
+  it('annonce un changement de statut venu de l’autre participant', () => {
+    thread.open('c1', 'CUSTOMER');
+    connected$.next(true);
+
+    topic$.next({ type: 'CONVERSATION', conversation: { ...conversation, status: 'ASSIGNED' } });
+    topic$.next({ type: 'CONVERSATION', conversation: { ...conversation, status: 'ASSIGNED' } });
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Un conseiller a pris en charge la conversation.');
+  });
+
   it('remplace le statut après une action REST', () => {
-    thread.open('c1');
+    thread.open('c1', 'CUSTOMER');
     connected$.next(true);
 
     thread.update({ ...conversation, status: 'CLOSED' });
@@ -141,10 +174,10 @@ describe('ConversationThread', () => {
   });
 
   it('repart de zéro en changeant de conversation', () => {
-    thread.open('c1');
+    thread.open('c1', 'CUSTOMER');
     connected$.next(true);
 
-    thread.open('c2');
+    thread.open('c2', 'CUSTOMER');
 
     expect(thread.conversation()).toBeNull();
     expect(thread.messages()).toEqual([]);

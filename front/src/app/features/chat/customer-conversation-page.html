@@ -6,7 +6,7 @@
 } @else if (thread.conversation(); as conversation) {
   <div class="header">
     <div>
-      <h1>{{ conversation.subject }}</h1>
+      <h1 #heading tabindex="-1">{{ conversation.subject }}</h1>
       <p class="status">{{ statusLabel(conversation.status) }}</p>
     </div>
     @if (!isClosed()) {
