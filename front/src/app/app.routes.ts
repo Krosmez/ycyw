@@ -24,8 +24,7 @@ export const routes: Routes = [
     path: 'agent',
     title: $localize`:@@page.agent.title:Console agent — Your Car Your Way`,
     canMatch: [roleGuard('support_agent')],
-    loadComponent: () =>
-      import('./features/agent-console/agent-console-page').then((m) => m.AgentConsolePage),
+    loadChildren: () => import('./features/agent-console/agent.routes').then((m) => m.AGENT_ROUTES),
   },
   {
     path: FORBIDDEN_PATH,
