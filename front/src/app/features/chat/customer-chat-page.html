@@ -1,0 +1,48 @@
+<h1 i18n="@@chat.heading">Mes échanges avec le service client</h1>
+
+<section aria-labelledby="new-request-title">
+  <h2 id="new-request-title" i18n="@@chat.new.title">Nouvelle demande</h2>
+  <form [formGroup]="form" (ngSubmit)="openConversation()">
+    <mat-form-field appearance="outline">
+      <mat-label i18n="@@chat.new.subjectLabel">Objet de votre demande</mat-label>
+      <input matInput formControlName="subject" [attr.maxlength]="subjectMaxLength" required />
+      <mat-hint align="end">{{ subject.value.length }} / {{ subjectMaxLength }}</mat-hint>
+      @if (subject.hasError('required')) {
+        <mat-error i18n="@@chat.new.subjectRequired">Indiquez l'objet de votre demande.</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="opening()" i18n="@@chat.new.submit">
+      Contacter un conseiller
+    </button>
+  </form>
+  @if (openError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>
+
+<section aria-labelledby="my-requests-title">
+  <h2 id="my-requests-title" i18n="@@chat.list.title">Mes demandes</h2>
+  @if (listError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (conversations(); as conversations) {
+    @if (conversations.length === 0) {
+      <p i18n="@@chat.list.empty">Vous n'avez encore aucune demande.</p>
+    } @else {
+      <ul class="conversations">
+        @for (conversation of conversations; track conversation.id) {
+          <li>
+            <a [routerLink]="['/chat', conversation.id]">{{ conversation.subject }}</a>
+            <span class="details">
+              {{ statusLabel(conversation.status) }} ·
+              <time [attr.datetime]="conversation.createdAt">{{
+                conversation.createdAt | date: 'short'
+              }}</time>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p i18n="@@chat.list.loading">Chargement…</p>
+  }
+</section>
