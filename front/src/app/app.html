@@ -3,6 +3,13 @@
 <header>
   <mat-toolbar>
     <a class="brand" routerLink="/" i18n="@@layout.brand">Your Car Your Way</a>
+    <span class="spacer"></span>
+    @if (auth.user(); as user) {
+      <span class="user-name">{{ user.displayName }}</span>
+      <button mat-button type="button" (click)="auth.logout()" i18n="@@layout.logout">
+        Se déconnecter
+      </button>
+    }
   </mat-toolbar>
 </header>
 

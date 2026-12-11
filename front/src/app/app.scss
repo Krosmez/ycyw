@@ -25,6 +25,15 @@
   text-decoration: none;
 }
 
+.spacer {
+  flex: 1;
+}
+
+.user-name {
+  margin-right: 0.5rem;
+  font: var(--mat-sys-body-large);
+}
+
 main {
   flex: 1;
   width: 100%;
