@@ -18,8 +18,7 @@ export const routes: Routes = [
     path: 'chat',
     title: $localize`:@@page.chat.title:Mes échanges avec le service client — Your Car Your Way`,
     canMatch: [roleGuard('customer')],
-    loadComponent: () =>
-      import('./features/chat/customer-chat-page').then((m) => m.CustomerChatPage),
+    loadChildren: () => import('./features/chat/chat.routes').then((m) => m.CHAT_ROUTES),
   },
   {
     path: 'agent',
