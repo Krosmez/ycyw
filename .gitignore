@@ -21,6 +21,9 @@ desktop.ini
 
 # --- Back : Java / Maven ---
 back/target/
+# Fichiers générés par le processeur d'annotations Spring Modulith (selon le dossier de compilation de l'IDE)
+build/
+back/build/
 back/.mvn/wrapper/maven-wrapper.jar
 *.class
 hs_err_pid*
