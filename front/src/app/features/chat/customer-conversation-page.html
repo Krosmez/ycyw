@@ -1,0 +1,52 @@
+<a class="back" routerLink="/chat" i18n="@@conversation.back">← Mes demandes</a>
+
+@if (thread.loadError(); as code) {
+  <h1 i18n="@@conversation.unavailable">Conversation indisponible</h1>
+  <p role="alert">{{ errorMessage(code) }}</p>
+} @else if (thread.conversation(); as conversation) {
+  <div class="header">
+    <div>
+      <h1 #heading tabindex="-1">{{ conversation.subject }}</h1>
+      <p class="status">{{ statusLabel(conversation.status) }}</p>
+    </div>
+    @if (!isClosed()) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="closing()"
+        (click)="close()"
+        i18n="@@conversation.close"
+      >
+        Clore la conversation
+      </button>
+    }
+  </div>
+
+  <app-connection-banner />
+
+  @if (conversation.status === 'WAITING') {
+    <p i18n="@@conversation.waitingHint">
+      Un conseiller va prendre en charge votre demande. Vous pouvez déjà décrire votre situation.
+    </p>
+  }
+
+  <app-message-list class="messages" [messages]="thread.messages()" viewer="CUSTOMER" />
+
+  @if (thread.sendError(); as error) {
+    <p class="error" role="alert">{{ errorMessage(error.code) }}</p>
+  }
+  @if (actionError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (isClosed()) {
+    <p i18n="@@conversation.closedHint">
+      Cette conversation est close. Pour une nouvelle question, ouvrez une nouvelle demande.
+    </p>
+  } @else {
+    <app-message-composer (send)="thread.send($event)" />
+  }
+} @else {
+  <app-connection-banner />
+  <p i18n="@@conversation.loading">Chargement de la conversation…</p>
+}

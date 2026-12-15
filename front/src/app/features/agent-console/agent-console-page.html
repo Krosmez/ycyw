@@ -1,0 +1,72 @@
+<h1 i18n="@@agent.heading">Console agent</h1>
+
+<app-connection-banner />
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Conversations" i18n-aria-label="@@agent.nav">
+    <section aria-labelledby="queue-title">
+      <h2 id="queue-title">
+        <ng-container i18n="@@agent.queue.title">File d'attente</ng-container>
+        ({{ queue.waiting().length }})
+      </h2>
+      @if (assignError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      @if (queue.loadError(); as code) {
+        <p class="error" role="alert">{{ errorMessage(code) }}</p>
+      } @else if (!queue.isLoaded()) {
+        <p i18n="@@agent.loading">Chargement…</p>
+      } @else if (queue.waiting().length === 0) {
+        <p class="empty" i18n="@@agent.queue.empty">Aucune demande en attente.</p>
+      } @else {
+        <ul>
+          @for (conversation of queue.waiting(); track conversation.id) {
+            <li>
+              <span class="subject">{{ conversation.subject }}</span>
+              <span class="details" i18n="@@agent.queue.since">
+                Depuis
+                <time [attr.datetime]="conversation.createdAt">{{
+                  conversation.createdAt | date: 'shortTime'
+                }}</time>
+              </span>
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="assigning() !== null"
+                (click)="assign(conversation.id)"
+              >
+                <ng-container i18n="@@agent.queue.assign">Prendre en charge</ng-container>
+                <span class="visually-hidden"> : {{ conversation.subject }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section aria-labelledby="mine-title">
+      <h2 id="mine-title" i18n="@@agent.mine.title">Mes conversations</h2>
+      @if (queue.isLoaded() && queue.mine().length === 0) {
+        <p class="empty" i18n="@@agent.mine.empty">Aucune conversation prise en charge.</p>
+      }
+      <ul>
+        @for (conversation of queue.mine(); track conversation.id) {
+          <li>
+            <a
+              [routerLink]="['/agent', conversation.id]"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              class="subject"
+              >{{ conversation.subject }}</a
+            >
+            <span class="details">{{ statusLabel(conversation.status) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </nav>
+
+  <section class="panel">
+    <router-outlet />
+  </section>
+</div>

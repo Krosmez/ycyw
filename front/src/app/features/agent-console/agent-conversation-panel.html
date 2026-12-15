@@ -1,0 +1,39 @@
+@if (thread.loadError(); as code) {
+  <h2 i18n="@@conversation.unavailable">Conversation indisponible</h2>
+  <p role="alert">{{ errorMessage(code) }}</p>
+} @else if (thread.conversation(); as conversation) {
+  <div class="header">
+    <div>
+      <h2 #heading tabindex="-1">{{ conversation.subject }}</h2>
+      <p class="status">{{ statusLabel(conversation.status) }}</p>
+    </div>
+    @if (!isClosed()) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="closing()"
+        (click)="close()"
+        i18n="@@conversation.close"
+      >
+        Clore la conversation
+      </button>
+    }
+  </div>
+
+  <app-message-list class="messages" [messages]="thread.messages()" viewer="AGENT" />
+
+  @if (thread.sendError(); as error) {
+    <p class="error" role="alert">{{ errorMessage(error.code) }}</p>
+  }
+  @if (actionError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (isClosed()) {
+    <p i18n="@@agent.conversation.closedHint">Cette conversation est close.</p>
+  } @else {
+    <app-message-composer (send)="thread.send($event)" />
+  }
+} @else {
+  <p i18n="@@conversation.loading">Chargement de la conversation…</p>
+}

@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.back {
+  align-self: flex-start;
+  color: var(--mat-sys-primary);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0.5rem 0 0;
+  }
+}
+
+.status {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.messages {
+  height: min(60vh, 32rem);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

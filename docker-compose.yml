@@ -1,0 +1,55 @@
+# Infrastructure locale de développement.
+# Démarrage : docker compose up -d
+# Les valeurs par défaut conviennent au développement local ; pour les modifier,
+# copier .env.example en .env et ajuster les valeurs.
+
+name: ycyw
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: ycyw-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ycyw}
+      POSTGRES_USER: ${POSTGRES_USER:-ycyw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ycyw}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Depuis PostgreSQL 18, l'image attend le volume sur /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: ycyw-keycloak
+    # start-dev : mode développement (HTTP, base embarquée).
+    # --import-realm : importe infra/keycloak/ycyw-realm.json au démarrage.
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      # L'image Keycloak ne contient pas curl : on interroge le port de gestion (9000) en bash.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/localhost/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  postgres-data:
